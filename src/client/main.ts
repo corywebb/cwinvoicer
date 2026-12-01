@@ -12,8 +12,9 @@ import { invoicesPage } from './pages/invoices';
 import { settingsPage } from './pages/settings';
 import { loaded, refresh, render, setRenderer } from './state';
 
-// Desktop app (Electron): leave room for the Mac window buttons and make the top edge draggable.
-if (navigator.userAgent.includes('Electron')) document.documentElement.classList.add('desktop');
+// Mac desktop app (Electron): leave room for the window buttons and make the top edge draggable.
+// On Windows the app keeps its standard title bar, so the page needs no adjustment.
+if (navigator.userAgent.includes('Electron') && navigator.userAgent.includes('Macintosh')) document.documentElement.classList.add('desktop');
 
 type Route = [RegExp, (m: RegExpExecArray, q: URLSearchParams) => HTMLElement, string | ((m: RegExpExecArray) => string)];
 

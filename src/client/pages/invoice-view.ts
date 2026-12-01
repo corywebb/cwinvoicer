@@ -75,7 +75,7 @@ export function invoiceView(id: string): HTMLElement {
       statusBadge(inv),
       S.pdfAvailable && h('a', { class: 'btn primary', href: pdfUrl(false), target: '_blank', onclick: logEvent('pdf-open') }, 'Open PDF'),
       S.pdfAvailable && h('a', { class: 'btn', href: pdfUrl(true), onclick: logEvent('pdf-download') }, 'Download PDF'),
-      S.pdfAvailable && h('button', { onclick: reveal }, 'Show in Finder'),
+      S.pdfAvailable && h('button', { onclick: reveal }, navigator.userAgent.includes('Windows') ? 'Show in Explorer' : 'Show in Finder'),
       h('a', { class: 'btn', href: `/invoice/${inv.id}?print`, target: '_blank', onclick: logEvent('print') }, 'Print'),
       h('button', { onclick: togglePaid }, inv.status === 'paid' ? 'Mark unpaid' : 'Mark paid'),
       h('button', { onclick: edit }, 'Edit'),

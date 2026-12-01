@@ -16,6 +16,8 @@
     "app": "electron .",
     "predist": "npm run typecheck && npm run build",
     "dist": "electron-builder --mac",
+    "predist:win": "npm run typecheck && npm run build",
+    "dist:win": "electron-builder --win --x64",
     "pretest": "npm run build",
     "test": "node --test",
     "predemo": "npm run build",
@@ -54,6 +56,18 @@
     },
     "dmg": {
       "title": "CW Invoicer"
+    },
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "CW Invoicer"
     }
   }
 }

@@ -12,6 +12,8 @@ import { printInvoice as printInvoicePage } from './print-invoice';
 // until start(), so setting it here, after the imports load, is early enough.
 app.setPath('userData', path.join(app.getPath('appData'), 'CW Invoicer'));
 
+const isMac = process.platform === 'darwin';
+
 interface AppConfig {
   /** A data folder chosen with File → Choose Data Folder…. */
   dataDir?: string;
@@ -93,8 +95,8 @@ function createWindow(): BrowserWindow {
     minWidth: 900,
     minHeight: 600,
     title: 'CW Invoicer',
-    titleBarStyle: 'hiddenInset',
-    trafficLightPosition: { x: 16, y: 16 },
+    // Mac: content under an inset title bar. Windows keeps its standard frame and menu bar.
+    ...(isMac && { titleBarStyle: 'hiddenInset' as const, trafficLightPosition: { x: 16, y: 16 } }),
     backgroundColor: '#f6f6f4',
     show: false,
     webPreferences: { sandbox: true },
@@ -164,36 +166,40 @@ function buildMenu(): void {
     ['Clients & Projects', '#/clients', 'CmdOrCtrl+6'],
   ] as const).map(([label, hash, accelerator]) => ({ label, accelerator, click: () => go(hash) }));
 
+  const settings: MenuItemConstructorOptions = { label: 'Settings…', accelerator: 'CmdOrCtrl+,', click: () => go('#/settings') };
+  const sep: MenuItemConstructorOptions = { type: 'separator' };
+
+  // Mac puts About, Settings and Quit in the app menu; Windows puts them in File and Help.
   Menu.setApplicationMenu(Menu.buildFromTemplate([
-    {
-      role: 'appMenu',
+    ...(isMac ? [{
+      role: 'appMenu' as const,
       submenu: [
-        { role: 'about' },
-        { type: 'separator' },
-        { label: 'Settings…', accelerator: 'CmdOrCtrl+,', click: () => go('#/settings') },
-        { type: 'separator' },
-        { role: 'services' },
-        { type: 'separator' },
-        { role: 'hide' },
-        { role: 'hideOthers' },
-        { role: 'unhide' },
-        { type: 'separator' },
-        { role: 'quit' },
+        { role: 'about' as const },
+        sep,
+        settings,
+        sep,
+        { role: 'services' as const },
+        sep,
+        { role: 'hide' as const },
+        { role: 'hideOthers' as const },
+        { role: 'unhide' as const },
+        sep,
+        { role: 'quit' as const },
       ],
-    },
+    }] : []),
     {
       label: 'File',
       submenu: [
         { label: 'New Invoice', accelerator: 'CmdOrCtrl+N', click: () => go('#/invoices/new') },
-        { type: 'separator' },
+        sep,
         { label: 'Log Time…', accelerator: 'CmdOrCtrl+T', click: () => addEntry('time') },
         { label: 'Add Line Item…', accelerator: 'CmdOrCtrl+L', click: () => addEntry('items') },
         { label: 'Add Expense…', accelerator: 'CmdOrCtrl+E', click: () => addEntry('expenses') },
-        { type: 'separator' },
+        sep,
         { label: 'Show Data Folder', click: () => shell.openPath(dataDir()) },
         { label: 'Choose Data Folder…', click: chooseDataFolder },
-        { type: 'separator' },
-        { role: 'close' },
+        sep,
+        ...(isMac ? [{ role: 'close' as const }] : [settings, sep, { role: 'quit' as const }]),
       ],
     },
     { role: 'editMenu' },
@@ -213,6 +219,7 @@ function buildMenu(): void {
       ],
     },
     { role: 'windowMenu' },
+    ...(isMac ? [] : [{ role: 'help' as const, submenu: [{ role: 'about' as const }] }]),
   ]));
 }
 
