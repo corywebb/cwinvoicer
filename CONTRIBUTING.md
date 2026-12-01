@@ -1,6 +1,6 @@
 # Contributing
 
-CW Invoicer is a small, local macOS invoicing app. Keep contributions focused and easy to run.
+CW Invoicer is a small, local invoicing app for macOS, with a Windows desktop build. Keep contributions focused and easy to run.
 
 ## Work in a disposable workspace
 
@@ -39,12 +39,13 @@ folder when testing changes against either mode. Use only one app process per da
 ```sh
 npm run typecheck   # browser and Node/Electron code
 npm test            # builds first
-# macOS, after npm ci:
-npm run dist
+# after npm ci:
+npm run dist       # macOS only: .app and .dmg
+npm run dist:win   # macOS or Windows: x64 NSIS installer
 ```
 
 The Node tests exercise rates, line grouping, escaping, and the invoice lifecycle through HTTP.
-CI runs them on Node 22 and 24. It does not build, sign or notarize the desktop app.
+CI runs them on Node 22 and 24. It does not build, sign or notarize the desktop apps, and it doesn't run on Windows.
 
 For UI changes, use `npm run demo` and check:
 

@@ -3,12 +3,13 @@
 </p>
 
 <h1 align="center">CW Invoicer</h1>
-<p align="center"><strong>Your work. Your invoices. Your Mac.</strong><br>
+<p align="center"><strong>Your work. Your invoices. Your computer.</strong><br>
 Local invoicing by Cory Webb Media. No accounts, no cloud service.</p>
 
 <p align="center">
   <a href="#try-the-demo">Try the demo</a> ·
   <a href="#build-the-mac-app">Build the Mac app</a> ·
+  <a href="#build-the-windows-app">Build the Windows app</a> ·
   <a href="docs/visual-guide.md">Visual tour</a> ·
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
@@ -71,6 +72,21 @@ Print uses the macOS print dialog. Cmd+Q quits the app and server.
 | ⌘1–⌘6 | Switch sections |
 | ⌘, | Settings |
 
+## Build the Windows app
+
+```sh
+npm ci
+npm run dist:win   # create dist/CW Invoicer Setup <version>.exe (x64)
+```
+
+The installer can be built on macOS or Windows. It installs for the current user, and you can
+choose the install folder. The build is unsigned, so Windows SmartScreen warns on first run;
+choose **More info → Run anyway**. Data is stored in `%APPDATA%\CW Invoicer\`.
+
+The Windows app uses the standard title bar and menu bar: Settings and Exit are in **File**,
+About is in **Help**. The shortcuts use Ctrl in place of ⌘ (Ctrl+N, Ctrl+1–6, Ctrl+, and so on).
+Closing the window quits the app. Browser mode (`npm start`) is supported on macOS only.
+
 ## Browser development
 
 `npm start` runs the same server at <http://localhost:4242> and opens your browser.
@@ -101,7 +117,7 @@ Use `npm run demo` when you want seeded examples and automatic cleanup.
    You can switch the format on an existing invoice too. The default is set in Settings.
 4. When you create the invoice it gets the next number, and the selected entries are marked invoiced so they won't show
    up again. Deleting an invoice marks its entries as unbilled again.
-5. On the invoice page you can **Open/Download PDF** (saved to the data folder's `pdfs/`), Show in Finder,
+5. On the invoice page you can **Open/Download PDF** (saved to the data folder's `pdfs/`), Show in Finder (Show in Explorer on Windows),
    Print, Mark paid, Edit, or Delete. Its activity is listed there; **Invoices → Activity log** shows every invoice's, including deleted ones.
 
 ## Review and export your invoices
@@ -117,7 +133,7 @@ The export is an invoice ledger; it is not a cash-receipts report or a full back
 
 ## How the pieces fit together
 
-The Mac app starts a private Node server and opens the workspace in Electron.
+The desktop app starts a private Node server and opens the workspace in Electron.
 The browser interface sends requests to that server, which validates records and
 stores them as JSON. Invoice calculations and ledger filtering are shared between
 the browser and server so the preview, stored totals, and export follow the same rules.
@@ -161,7 +177,7 @@ cwinvoicer/
 |   |-- client/            Workspace UI: router, forms and one module per page
 |   |-- server/            Loopback HTTP API, validation, invoices, PDFs, JSON storage
 |   |                      and the printable invoice template
-|   `-- electron/          Mac window, menus, PDF and printing
+|   `-- electron/          Desktop window, menus, PDF and printing
 |-- public/
 |   |-- app.js             Built browser bundle (generated, not committed)
 |   |-- styles.css         Responsive workspace styles
